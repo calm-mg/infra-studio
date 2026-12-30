@@ -70,7 +70,6 @@ CI의 기준은 [`.github/workflows/ci.yml`](.github/workflows/ci.yml)이다. PR
 - PR의 검사 목록에서 `verify`를 연다. 실행 요약(Summary)에 단위·브라우저 검사의 통과·실패 수가 나온다. 실패한 브라우저 검사 이름은 요약에, 단위 검사 이름은 `Unit tests` 단계 로그에 있다.
 - 요약 아래 Artifacts에서 성공하면 새 세션에서 복원한 화면 `roundtrip`을, 브라우저 검사가 실패하면 `trace`를 내려받는다. 7일 뒤 지워진다. 압축을 풀고 `npx playwright show-trace <trace.zip 경로>`로 실패 직전 클릭과 화면을 재생한다.
 - Node는 `.nvmrc`, Chromium은 `package-lock.json`의 Playwright가 정한 버전을 쓴다. 액션은 커밋 SHA로 고정한다.
-- `Jenkinsfile`과 `scripts/prepare-chromium-runtime.sh`는 Jenkins를 끌 때 함께 지운다.
 
 ### 작업 브랜치와 병합
 
