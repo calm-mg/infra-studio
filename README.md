@@ -69,9 +69,9 @@ npm run test:e2e
 - 기존 Ubuntu 24.04 `linux-arm64` 에이전트와 `/opt/yoom-ci`의 Node를 사용한다. 브라우저 바이너리는 Playwright가, ATK 등 네이티브 라이브러리와 한글 글꼴은 `scripts/prepare-chromium-runtime.sh`가 준비한다. 이 스크립트는 에이전트의 APT 저장소에서 필요한 패키지를 내려받아 현재 작업공간의 `artifacts/chromium-runtime/`에만 푼다. 호스트 패키지 설치·sudo·Docker가 필요 없다. 에이전트는 유효한 APT 인덱스와 패키지 미러·npm·Playwright 다운로드 접근이 필요하다. 작업공간의 라이브러리와 글꼴은 브라우저 검사 단계에서만 사용한다.
 - Jenkins의 Tests 탭에서 단위·브라우저 검사 결과를 확인한다(JUnit 플러그인 필요). 성공한 빌드는 새 세션에서 복원한 화면 `roundtrip.png`를 남긴다. 브라우저 검사 실패 시 `trace.zip`을 내려받고 `npx playwright show-trace <파일경로>`로 실패 직전 클릭과 화면을 재생한다. Jenkins는 검사 상태를 GitHub에 보고하며 Pages 쓰기 권한은 필요 없다.
 
-### Woodpecker (시험 중)
+### Woodpecker
 
-[`.woodpecker/ci.yaml`](.woodpecker/ci.yaml)은 Jenkins와 같은 검사를 컨테이너에서 나란히 돌려 보는 시험이다. **CI의 기준과 Pages 배포는 계속 `Jenkinsfile`이다.** `main` 푸시와 PR에서만 돌고, 포크 PR은 사람이 Woodpecker 화면에서 승인해야 돈다.
+[`.woodpecker/ci.yaml`](.woodpecker/ci.yaml)로 Woodpecker가 Jenkins와 같은 검사를 컨테이너에서 나란히 돌린다. **옮기는 일이 끝날 때까지 CI의 기준과 Pages 배포는 `Jenkinsfile`이다.** `main` 푸시와 PR에서만 돌고, 포크 PR은 사람이 Woodpecker 화면에서 승인해야 돈다.
 
 - Node 이미지는 `.nvmrc`와 같은 버전을 digest로 고정한다. Node를 올릴 때 `.nvmrc`, `Jenkinsfile`, 이 파일을 함께 바꾼다. Chromium은 `package-lock.json`의 Playwright가 고른 버전을 매번 내려받는다.
 - 마지막 `report` 단계 로그에서 통과·실패 수와 실패한 테스트 이름을 본다. 서버가 결과물 폴더(`/artifacts`)와 주소(`ARTIFACTS_URL`)를 주면 성공 때 `roundtrip.png`, 브라우저 검사 실패 때 `trace.zip`의 주소도 나온다. trace는 `npx playwright show-trace <주소>`로 연다.

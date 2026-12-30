@@ -1,4 +1,4 @@
-# Jenkinsfile과 같은 검사를 돌리는 시험용 파이프라인. CI의 기준은 Jenkinsfile이다.
+# Jenkins와 같은 검사를 나란히 돌린다. 옮기는 일이 끝날 때까지 CI의 기준은 Jenkinsfile이다.
 when:
   - event: push
     branch: main
