@@ -1,4 +1,4 @@
-# Jenkins와 같은 검사를 나란히 돌린다. 옮기는 일이 끝날 때까지 CI의 기준은 Jenkinsfile이다.
+# 이 저장소의 CI 기준. main 푸시와 PR에서 돈다.
 when:
   - event: push
     branch: main

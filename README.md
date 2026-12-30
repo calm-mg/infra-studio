@@ -63,19 +63,14 @@ npm run test:e2e
 
 단위 검사는 설계 파일·편집 규칙을 다루고, Playwright는 빌드 결과(`apps/web/dist/`)를 127.0.0.1:4173에서 띄워 실제 버튼과 파일 입출력을 사용한다. 이 포트는 비워 둔다. 새 Linux 머신은 관리자가 최초 한 번 Chromium의 OS 의존성을 설치해야 한다(`npx playwright install-deps chromium`, 한글 표시에는 CJK 글꼴 권장).
 
-### Jenkins
-
-- 이 공개 저장소를 새 Multibranch Pipeline에 연결하고 Script Path는 `Jenkinsfile`로 둔다. GitHub App 설치 대상에 이 저장소를 추가하고 커밋 상태 보고 권한을 확인한다. **동일 저장소의 신뢰된 브랜치와 PR만** 빌드한다. Fork PR discovery를 끄고 외부 기여자의 Jenkinsfile이나 코드를 공유 에이전트에서 자동 실행하지 않는다.
-- 기존 Ubuntu 24.04 `linux-arm64` 에이전트와 `/opt/yoom-ci`의 Node를 사용한다. 브라우저 바이너리는 Playwright가, ATK 등 네이티브 라이브러리와 한글 글꼴은 `scripts/prepare-chromium-runtime.sh`가 준비한다. 이 스크립트는 에이전트의 APT 저장소에서 필요한 패키지를 내려받아 현재 작업공간의 `artifacts/chromium-runtime/`에만 푼다. 호스트 패키지 설치·sudo·Docker가 필요 없다. 에이전트는 유효한 APT 인덱스와 패키지 미러·npm·Playwright 다운로드 접근이 필요하다. 작업공간의 라이브러리와 글꼴은 브라우저 검사 단계에서만 사용한다.
-- Jenkins의 Tests 탭에서 단위·브라우저 검사 결과를 확인한다(JUnit 플러그인 필요). 성공한 빌드는 새 세션에서 복원한 화면 `roundtrip.png`를 남긴다. 브라우저 검사 실패 시 `trace.zip`을 내려받고 `npx playwright show-trace <파일경로>`로 실패 직전 클릭과 화면을 재생한다. Jenkins는 검사 상태를 GitHub에 보고하며 Pages 쓰기 권한은 필요 없다.
-
 ### Woodpecker
 
-[`.woodpecker/ci.yaml`](.woodpecker/ci.yaml)로 Woodpecker가 Jenkins와 같은 검사를 컨테이너에서 나란히 돌린다. **옮기는 일이 끝날 때까지 CI의 기준과 Pages 배포는 `Jenkinsfile`이다.** `main` 푸시와 PR에서만 돌고, 포크 PR은 사람이 Woodpecker 화면에서 승인해야 돈다.
+CI의 기준은 [`.woodpecker/ci.yaml`](.woodpecker/ci.yaml)이다. Woodpecker가 위 검증 명령을 컨테이너에서 돌린다. `main` 푸시와 PR에서만 돌고, 포크 PR은 사람이 Woodpecker 화면에서 승인해야 돈다.
 
-- Node 이미지는 `.nvmrc`와 같은 버전을 digest로 고정한다. Node를 올릴 때 `.nvmrc`, `Jenkinsfile`, 이 파일을 함께 바꾼다. Chromium은 `package-lock.json`의 Playwright가 고른 버전을 매번 내려받는다.
+- Node 이미지는 `.nvmrc`와 같은 버전을 digest로 고정한다. Node를 올릴 때 `.nvmrc`와 이 파일을 함께 바꾼다. Chromium은 `package-lock.json`의 Playwright가 고른 버전을 매번 내려받는다.
 - 마지막 `report` 단계 로그에서 통과·실패 수와 실패한 테스트 이름을 본다. 서버가 결과물 폴더(`/artifacts`)와 주소(`ARTIFACTS_URL`)를 주면 성공 때 `roundtrip.png`, 브라우저 검사 실패 때 `trace.zip`의 주소도 나온다. trace는 `npx playwright show-trace <주소>`로 연다.
 - 저장소를 trusted로 바꾸지 않는다. 포크 PR을 승인하기 전에 `.woodpecker/`, `scripts/`, `package.json` 변경을 먼저 읽는다. 승인된 코드는 결과물 폴더에 쓸 수 있다.
+- `Jenkinsfile`과 `scripts/prepare-chromium-runtime.sh`는 모든 저장소를 옮긴 뒤 Jenkins를 끌 때 함께 지운다.
 
 ### 작업 브랜치와 병합
 
@@ -85,10 +80,10 @@ npm run test:e2e
 
 ### GitHub Pages 자동 배포
 
-개발용 공개 사이트는 별도 배포 승인 없이 갱신한다. PR의 CI 성공만으로는 배포하지 않는다. 병합된 **현재 `main` 커밋**에 대해 Jenkins가 성공 상태를 보내면 [Pages 워크플로](.github/workflows/pages.yml)가 그 SHA를 빌드한다. Chromium E2E가 통과한 `apps/web/dist/`만 재빌드 없이 게시한다. 검사 실패 시 이전 사이트를 유지하며, 게시 직전에 `main`이 바뀌었다면 이전 커밋은 건너뛴다.
+개발용 공개 사이트는 별도 배포 승인 없이 갱신한다. PR의 CI 성공만으로는 배포하지 않는다. `main`에 푸시(병합)되면 [Pages 워크플로](.github/workflows/pages.yml)가 GitHub Actions에서 그 커밋의 타입 검사·단위 테스트·빌드·Chromium E2E를 직접 돌리고, 모두 통과한 `apps/web/dist/`만 재빌드 없이 게시한다. Woodpecker 결과를 기다리지 않는다. 검사 실패 시 이전 사이트를 유지하며, 게시 직전에 `main`이 바뀌었다면 이전 커밋은 건너뛴다.
 
 - 저장소 설정: **Settings → Pages → Source: GitHub Actions**. **Environments → github-pages**에서 `main` 브랜치 배포를 허용한다. 기존 `gh-pages` 브랜치는 삭제하거나 갱신할 필요가 없다.
-- 배포 확인: **Actions → Publish verified main to Pages**에서 해당 커밋의 `deploy` 결과를 본다. PR·다른 브랜치·진행 중인 상태에 의한 실행은 건너뛰는 것이 정상이다. 공개 URL에서 **익명 예제 → 서비스 백엔드 → 실행 위치: EC2**를 확인할 수 있다.
+- 배포 확인: **Actions → Publish verified main to Pages**에서 해당 커밋의 `deploy` 결과를 본다. 공개 URL에서 **익명 예제 → 서비스 백엔드 → 실행 위치: EC2**를 확인할 수 있다.
 - 배포만 실패했다면 같은 `main` 커밋의 실패한 워크플로를 다시 실행한다. 변경을 되돌리려면 되돌림 PR을 병합해 같은 검증·배포 절차를 거친다.
 
 ## 저장소 경계
